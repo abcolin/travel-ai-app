@@ -1,119 +1,113 @@
-import Link from 'next/link'
-import { ArrowRight, BedDouble, Plane, Ticket } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+"use client"
 
-import { buttonVariants } from '@/components/button'
-import { Card, CardDescription, CardTitle } from '@/components/card'
-import { Navbar } from '@/components/navbar'
-import { cn } from '@/lib/utils'
-
-type Feature = {
-  title: string
-  description: string
-  icon: LucideIcon
-}
-
-const features: Feature[] = [
-  {
-    title: 'Find the best flights',
-    description:
-      'Compare routes, layovers, and fares across airlines to land the right flight for your schedule.',
-    icon: Plane,
-  },
-  {
-    title: 'Book your ideal hotel',
-    description:
-      'Get stays matched to your budget, neighborhood, and travel style, without endless tabs.',
-    icon: BedDouble,
-  },
-  {
-    title: 'Discover activities',
-    description:
-      'Surface tours, restaurants, and local experiences that fit naturally into each day of your trip.',
-    icon: Ticket,
-  },
-]
-
-const GITHUB_URL = 'https://github.com'
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useAuth } from "@/components/auth/auth-provider"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function HomePage() {
+  const { user, signOut } = useAuth()
+
   return (
-    <div className="flex min-h-dvh flex-col">
-      <Navbar />
-
-      <main className="flex flex-1 flex-col">
-        <section
-          aria-labelledby="hero-title"
-          className="mx-auto flex w-full max-w-3xl flex-col items-center gap-8 px-6 py-24 text-center md:py-32"
-        >
-          <span className="rounded-full border border-border bg-card px-3 py-1 font-mono text-xs tracking-wide text-muted-foreground">
-            AI travel planning
-          </span>
-          <h1
-            id="hero-title"
-            className="text-4xl font-semibold tracking-tight text-balance md:text-6xl"
-          >
-            Plan your perfect trip with AI
-          </h1>
-          <p className="max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground">
-            Flights, hotels, and activities in seconds with intelligent
-            planning.
-          </p>
-          <Link
-            href="/dashboard"
-            className={cn(buttonVariants(), 'h-11 gap-2 px-6 text-base')}
-          >
-            Get Started
-            <ArrowRight className="size-4" aria-hidden="true" />
+    <div className="min-h-screen bg-background text-foreground">
+      {/* Navigation */}
+      <nav className="border-b border-border">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+          <Link href="/" className="text-2xl font-bold text-primary">
+            Travel AI
           </Link>
-        </section>
-
-        <section
-          id="features"
-          aria-labelledby="features-title"
-          className="border-t border-border bg-muted/40"
-        >
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-20">
-            <div className="flex flex-col items-center gap-3 text-center">
-              <h2
-                id="features-title"
-                className="text-3xl font-semibold tracking-tight text-balance"
-              >
-                Features
-              </h2>
-              <p className="max-w-lg leading-relaxed text-pretty text-muted-foreground">
-                Everything you need to go from idea to itinerary.
-              </p>
-            </div>
-
-            <ul className="grid gap-6 md:grid-cols-3">
-              {features.map(({ title, description, icon: Icon }) => (
-                <li key={title}>
-                  <Card className="h-full gap-4 transition-colors hover:border-primary/40">
-                    <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Icon className="size-5" aria-hidden="true" />
-                    </span>
-                    <CardTitle>{title}</CardTitle>
-                    <CardDescription>{description}</CardDescription>
-                  </Card>
-                </li>
-              ))}
-            </ul>
+          <div className="flex items-center space-x-4">
+            <ThemeToggle />
+            {user ? (
+              <div className="flex items-center space-x-4">
+                <span className="text-sm text-muted-foreground">
+                  Hello, {user.user_metadata?.name || user.email}
+                </span>
+                <Button asChild variant="outline">
+                  <Link href="/dashboard">Dashboard</Link>
+                </Button>
+                <Button variant="ghost" onClick={() => signOut()}>
+                  Sign Out
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center space-x-2">
+                <Button asChild variant="ghost">
+                  <Link href="/auth/login">Sign In</Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/auth/login">Get Started</Link>
+                </Button>
+              </div>
+            )}
           </div>
-        </section>
-      </main>
+        </div>
+      </nav>
 
-      <footer className="border-t border-border">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground md:flex-row">
-          <p>© Travel AI App 2025</p>
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-foreground"
-          >
+      {/* Hero Section */}
+      <section className="flex flex-col items-center justify-center min-h-[80vh] px-4 text-center">
+        <div className="max-w-4xl mx-auto space-y-8">
+          <h1 className="text-4xl md:text-6xl font-bold text-balance">Plan your perfect trip with AI</h1>
+          <p className="text-xl md:text-2xl text-muted-foreground text-balance max-w-2xl mx-auto">
+            Flights, hotels, and activities in seconds with intelligent planning.
+          </p>
+          <Link href="/dashboard">
+            <Button size="lg" className="text-lg px-8 py-6">
+              Get Started
+            </Button>
+          </Link>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-20 px-4">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-16">Everything you need for the perfect trip</h2>
+          <div className="grid md:grid-cols-3 gap-8">
+            <Card className="text-center">
+              <CardHeader>
+                <CardTitle className="text-xl">Find the best flights</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">
+                  AI-powered flight search finds you the best deals across all airlines and booking sites.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="text-center">
+              <CardHeader>
+                <CardTitle className="text-xl">Book your ideal hotel</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">
+                  Smart recommendations based on your preferences, budget, and travel style.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="text-center">
+              <CardHeader>
+                <CardTitle className="text-xl">Discover activities</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">
+                  Personalized activity suggestions that match your interests and schedule.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t py-8 px-4">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+          <p className="text-muted-foreground">© Travel AI App 2025</p>
+          <Link href="https://github.com" className="text-muted-foreground hover:text-foreground transition-colors">
             GitHub
-          </a>
+          </Link>
         </div>
       </footer>
     </div>
